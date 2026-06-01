@@ -1,8 +1,11 @@
 export type User = {
   id: string;
   email: string;
-  name?: string;
-  avatarUrl?: string;
+  name?: string | null;
+  avatarUrl?: string | null;
 };
 
-export type AuthUserResponse = User;
+export type AuthSession = {
+  user: User;
+  permissionList: string[];
+};

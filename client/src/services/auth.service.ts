@@ -1,6 +1,6 @@
 import { apiClient, type ApiResponse } from "@/lib/api/axios";
 import { API_ENDPOINTS, getApiUrl } from "@/lib/api/endpoints";
-import type { AuthUserResponse } from "@/types/auth";
+import type { AuthSession } from "@/types/auth";
 
 export const authService = {
   getGoogleLoginUrl() {
@@ -8,7 +8,7 @@ export const authService = {
   },
 
   async getMe() {
-    const response = await apiClient.get<ApiResponse<AuthUserResponse>>(
+    const response = await apiClient.get<ApiResponse<AuthSession>>(
       API_ENDPOINTS.auth.me,
     );
 
