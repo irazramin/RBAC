@@ -17,16 +17,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { Permission } from "@/config/rbac"
+import { Skeleton } from "@/components/ui/skeleton"
+import type { Permission } from "@/types/permission"
 
 type PermissionListProps = {
   permissions: Permission[]
+  isLoading?: boolean
   onEdit: (permission: Permission) => void
   onDelete: (permission: Permission) => void
 }
 
 export function PermissionList({
   permissions,
+  isLoading = false,
   onEdit,
   onDelete,
 }: PermissionListProps) {
@@ -47,7 +50,20 @@ export function PermissionList({
             <span className="sr-only">Actions</span>
           </div>
           <div className="divide-y">
-            {permissions.map((permission) => (
+            {isLoading ? (
+              <div className="space-y-3 p-4">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : null}
+            {!isLoading && permissions.length === 0 ? (
+              <p className="p-6 text-center text-sm text-muted-foreground">
+                No permissions yet. Add your first permission flag.
+              </p>
+            ) : null}
+            {!isLoading &&
+              permissions.map((permission) => (
               <div
                 key={permission.flag}
                 className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 sm:grid-cols-[1fr_140px_120px_48px] sm:items-center"
@@ -99,7 +115,7 @@ export function PermissionList({
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-            ))}
+              ))}
           </div>
         </div>
       </CardContent>

@@ -3,7 +3,7 @@ import passport from "passport";
 import crypto from "crypto";
 
 import { env } from "../config/env.js";
-import { getPermissionsForUser } from "../services/permission.service.js";
+import { getPermissionsForUser } from "../services/permissions.service.js";
 import type { SafeUser } from "../types/user.js";
 import { signAccessToken } from "../utils/jwt.js";
 

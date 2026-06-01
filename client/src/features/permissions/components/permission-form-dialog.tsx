@@ -13,11 +13,8 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  permissionActions,
-  type Permission,
-  type PermissionAction,
-} from "@/config/rbac"
+import { permissionActions } from "@/config/rbac"
+import type { Permission, PermissionAction } from "@/types/permission"
 
 type PermissionFormValues = {
   feature: string
@@ -29,6 +26,8 @@ type PermissionFormDialogProps = {
   mode: "create" | "edit"
   open: boolean
   permission?: Permission | null
+  error?: string | null
+  isSubmitting?: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: PermissionFormValues) => void
 }
@@ -37,6 +36,8 @@ export function PermissionFormDialog({
   mode,
   open,
   permission,
+  error,
+  isSubmitting = false,
   onOpenChange,
   onSubmit,
 }: PermissionFormDialogProps) {
@@ -100,8 +101,11 @@ export function PermissionFormDialog({
               defaultValue={permission?.description ?? ""}
             />
           </div>
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
           <DialogFooter>
-            <Button type="submit">{isEdit ? "Save changes" : "Add permission"}</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Saving…" : isEdit ? "Save changes" : "Add permission"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -8,6 +8,10 @@ export const API_ENDPOINTS = {
     logout: "/auth/logout",
     me: "/auth/me",
   },
+  permissions: {
+    list: "/permissions",
+    detail: (id: string) => `/permissions/${id}`,
+  },
 } as const;
 
 export function getApiUrl(endpoint: string) {
