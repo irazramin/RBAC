@@ -1,86 +1,124 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
+import { useMemo, useState } from "react";
 
-import { AppShell } from "@/components/layout/app-shell"
-import { initialPermissions, initialRoles, type Role } from "@/config/rbac"
-import { RoleFormDialog, type RoleFormValues } from "@/features/roles/components/role-form-dialog"
-import { RoleList } from "@/features/roles/components/role-list"
-import { RoleSafeguardsCard } from "@/features/roles/components/role-safeguards-card"
-import { RoleStats } from "@/features/roles/components/role-stats"
-import { RolesPageHeader } from "@/features/roles/components/roles-page-header"
+import { AppShell } from "@/components/layout/app-shell";
+import { RoleFormDialog, type RoleFormValues } from "@/features/roles/components/role-form-dialog";
+import { RoleList } from "@/features/roles/components/role-list";
+import { RoleSafeguardsCard } from "@/features/roles/components/role-safeguards-card";
+import { RoleStats } from "@/features/roles/components/role-stats";
+import { RolesPageHeader } from "@/features/roles/components/roles-page-header";
+import { usePermissions } from "@/hooks/api/use-permissions";
+import {
+  useCreateRole,
+  useDeleteRole,
+  useRoles,
+  useUpdateRole,
+} from "@/hooks/api/use-roles";
+import type { Role } from "@/types/role";
 
 export default function RolesPage() {
-  const [roles, setRoles] = useState(initialRoles)
-  const [createOpen, setCreateOpen] = useState(false)
-  const [editingRole, setEditingRole] = useState<Role | null>(null)
+  const { data: roles = [], isLoading, isError, error } = useRoles();
+  const { data: allPermissions = [] } = usePermissions();
+  const createRole = useCreateRole();
+  const updateRole = useUpdateRole();
+  const deleteRole = useDeleteRole();
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const privilegedCount = useMemo(
     () => roles.filter((role) => role.permissions.some((flag) => flag.endsWith(".delete"))).length,
-    [roles]
-  )
+    [roles],
+  );
 
-  function createRole(values: RoleFormValues) {
-    const role: Role = {
-      name: values.name,
-      description: values.description || "Custom role for workspace access.",
-      permissions: values.permissions,
+  async function handleCreate(values: RoleFormValues) {
+    setFormError(null);
+
+    try {
+      await createRole.mutateAsync(values);
+      setCreateOpen(false);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to create role");
     }
-
-    setRoles((current) => [role, ...current])
-    setCreateOpen(false)
   }
 
-  function updateRole(values: RoleFormValues) {
-    if (!editingRole) return
+  async function handleUpdate(values: RoleFormValues) {
+    if (!editingRole) return;
 
-    setRoles((current) =>
-      current.map((role) => {
-        if (role.name !== editingRole.name) {
-          return role
-        }
+    setFormError(null);
 
-        return {
-          name: values.name,
-          description: values.description || "Custom role for workspace access.",
-          permissions: values.permissions,
-        }
-      })
-    )
-    setEditingRole(null)
+    try {
+      await updateRole.mutateAsync({ id: editingRole.id, input: values });
+      setEditingRole(null);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to update role");
+    }
   }
 
-  function deleteRole(roleToDelete: Role) {
-    setRoles((current) => current.filter((role) => role.name !== roleToDelete.name))
+  async function handleDelete(roleToDelete: Role) {
+    try {
+      await deleteRole.mutateAsync(roleToDelete.id);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Failed to delete role");
+    }
   }
 
   return (
     <AppShell pageTitle="Role">
       <div className="flex flex-1 flex-col gap-6 p-4 pt-0">
         <RolesPageHeader onAdd={() => setCreateOpen(true)} />
+
+        {isError ? (
+          <p className="text-sm text-destructive">
+            {error instanceof Error ? error.message : "Failed to load roles"}
+          </p>
+        ) : null}
+
         <RoleStats
           total={roles.length}
           privileged={privilegedCount}
-          availableFlags={initialPermissions.length}
+          availableFlags={allPermissions.length}
         />
-        <RoleList roles={roles} onEdit={setEditingRole} onDelete={deleteRole} />
+
+        <RoleList
+          roles={roles}
+          isLoading={isLoading}
+          onEdit={setEditingRole}
+          onDelete={handleDelete}
+        />
+
         <RoleSafeguardsCard />
+
         <RoleFormDialog
           mode="create"
           open={createOpen}
-          onOpenChange={setCreateOpen}
-          onSubmit={createRole}
+          availablePermissions={allPermissions}
+          error={formError}
+          isSubmitting={createRole.isPending}
+          onOpenChange={(open) => {
+            setCreateOpen(open);
+            if (!open) setFormError(null);
+          }}
+          onSubmit={handleCreate}
         />
         <RoleFormDialog
           mode="edit"
           open={Boolean(editingRole)}
           role={editingRole}
+          availablePermissions={allPermissions}
+          error={formError}
+          isSubmitting={updateRole.isPending}
           onOpenChange={(open) => {
-            if (!open) setEditingRole(null)
+            if (!open) {
+              setEditingRole(null);
+              setFormError(null);
+            }
           }}
-          onSubmit={updateRole}
+          onSubmit={handleUpdate}
         />
       </div>
     </AppShell>
-  )
+  );
 }

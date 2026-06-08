@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react"
 
 import { AppShell } from "@/components/layout/app-shell"
-import { initialRoles } from "@/config/rbac"
 import { MemberFormDialog, type MemberFormValues } from "@/features/members/components/member-form-dialog"
 import { MemberHygieneCard } from "@/features/members/components/member-hygiene-card"
 import { MemberList, type Member } from "@/features/members/components/member-list"
 import { MemberStats } from "@/features/members/components/member-stats"
 import { MembersPageHeader } from "@/features/members/components/members-page-header"
+import { useRoles } from "@/hooks/api/use-roles"
 
 const initialMembers: Member[] = [
   { name: "Jane Cooper", email: "jane@permission.app", role: "Admin", status: "Active", access: "7 permissions" },
@@ -18,6 +18,7 @@ const initialMembers: Member[] = [
 ]
 
 export default function MembersPage() {
+  const { data: roles = [] } = useRoles()
   const [members, setMembers] = useState(initialMembers)
   const [createOpen, setCreateOpen] = useState(false)
   const [editingMember, setEditingMember] = useState<Member | null>(null)
@@ -32,7 +33,7 @@ export default function MembersPage() {
   )
 
   function addMember(values: MemberFormValues) {
-    const selectedRole = initialRoles.find((role) => role.name === values.role)
+    const selectedRole = roles.find((role) => role.name === values.role)
 
     setMembers((current) => [
       {
@@ -50,7 +51,7 @@ export default function MembersPage() {
   function updateMember(values: MemberFormValues) {
     if (!editingMember) return
 
-    const selectedRole = initialRoles.find((role) => role.name === values.role)
+    const selectedRole = roles.find((role) => role.name === values.role)
 
     setMembers((current) =>
       current.map((member) => {

@@ -2,11 +2,9 @@ import type { Permission, PermissionAction } from "@/types/permission"
 
 export type { Permission, PermissionAction }
 
-export type Role = {
-  name: string
-  description: string
-  permissions: string[]
-}
+import type { Role } from "@/types/role"
+
+export type { Role }
 
 export const permissionActions: PermissionAction[] = [
   "view",
@@ -67,33 +65,7 @@ export const initialPermissions: Permission[] = [
   },
 ]
 
-export const initialRoles: Role[] = [
-  {
-    name: "Admin",
-    description: "Can manage users and marks.",
-    permissions: [
-      "mark.view",
-      "mark.create",
-      "mark.delete",
-      "user.view",
-      "user.create",
-      "user.edit",
-      "user.delete",
-    ],
-  },
-  {
-    name: "Teacher",
-    description: "Can manage student marks.",
-    permissions: ["mark.view", "mark.create"],
-  },
-  {
-    name: "Student",
-    description: "Can view own marks.",
-    permissions: ["mark.view"],
-  },
-]
-
-export const roleOptions = initialRoles.map((role) => role.name)
+export const roleOptions = ["Admin", "Teacher", "Student"] as const
 
 export function createPermissionFlag(feature: string, action: string) {
   return `${feature.trim().toLowerCase().replace(/\s+/g, "_")}.${action}`

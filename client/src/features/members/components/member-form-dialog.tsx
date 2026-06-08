@@ -13,8 +13,8 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { initialRoles } from "@/config/rbac"
 import type { Member } from "@/features/members/components/member-list"
+import { useRoles } from "@/hooks/api/use-roles"
 
 export type MemberFormValues = {
   name: string
@@ -37,6 +37,8 @@ export function MemberFormDialog({
   onOpenChange,
   onSubmit,
 }: MemberFormDialogProps) {
+  const { data: roles = [] } = useRoles()
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
@@ -91,8 +93,8 @@ export function MemberFormDialog({
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
               defaultValue={member?.role ?? "Student"}
             >
-              {initialRoles.map((role) => (
-                <option key={role.name} value={role.name}>
+              {roles.map((role) => (
+                <option key={role.id} value={role.name}>
                   {role.name}
                 </option>
               ))}

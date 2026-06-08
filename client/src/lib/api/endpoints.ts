@@ -12,6 +12,10 @@ export const API_ENDPOINTS = {
     list: "/permissions",
     detail: (id: string) => `/permissions/${id}`,
   },
+  roles: {
+    list: "/roles",
+    detail: (id: string) => `/roles/${id}`,
+  },
 } as const;
 
 export function getApiUrl(endpoint: string) {
